@@ -1,25 +1,109 @@
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
+
 import './App.css';
 
+
+
 function App() {
+
+  const [users, setUsers] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState(null);
+
+
+
+  const fetchUsers = async () => {
+
+    try {
+
+      setLoading(true);
+
+      const response = await fetch('https://jsonplaceholder.typicode.com/users');
+
+      
+
+      if (!response.ok) {
+
+        throw new Error('Failed to fetch users.');
+
+      }
+
+
+
+      const data = await response.json();
+
+      setUsers(data.slice(0, 5));
+
+      setLoading(false);
+
+    } catch (err) {
+
+      setError('Failed to fetch users.');
+
+      setLoading(false);
+
+    }
+
+  };
+
+
+
+  useEffect(() => {
+
+    fetchUsers();
+
+  }, []);
+
+
+
+  if (loading) {
+
+    return <div className="status-message">Loading users...</div>;
+
+  }
+
+
+
+  if (error) {
+
+    return <div className="status-message error">{error}</div>;
+
+  }
+
+
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+
+    <div className="container">
+
+      <h1>User Directory</h1>
+
+      <div className="user-list">
+
+        {users.map((user) => (
+
+          <div key={user.id} className="user-card">
+
+            <h2>{user.name}</h2>
+
+            <p><strong>Email:</strong> {user.email}</p>
+
+            <p><strong>Company:</strong> {user.company.name}</p>
+
+          </div>
+
+        ))}
+
+      </div>
+
     </div>
+
   );
+
 }
+
+
 
 export default App;
